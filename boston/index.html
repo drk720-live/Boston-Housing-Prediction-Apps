@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Boston Housing Price – Predictor</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --muted: #94a3b8;
+      --text: #e5e7eb;
+      --accent: #22c55e;
+      --accent-2: #60a5fa;
+      --danger: #ef4444;
+      --ring: rgba(96, 165, 250, .4);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 80% -20%, rgba(96,165,250,.15), transparent 60%),
+                  radial-gradient(900px 600px at -10% 120%, rgba(34,197,94,.15), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+    }
+    header { max-width: 960px; margin: 40px auto 16px; padding: 0 16px; }
+    h1 { font-size: 1.9rem; margin: 0 0 8px; }
+    p.lead { margin: 0; color: var(--muted); }
+
+    .card { max-width: 960px; margin: 16px auto 48px; padding: 24px; border-radius: 20px; background: rgba(17,24,39,.7); outline: 1px solid rgba(148,163,184,.12); box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.03); backdrop-filter: blur(6px); }
+
+    form { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .field { grid-column: span 6; display: flex; flex-direction: column; gap: 6px; }
+    .field.xs { grid-column: span 3; }
+    .field.full { grid-column: 1 / -1; }
+
+    label { font-weight: 600; font-size: .92rem; }
+    .hint { font-size: .8rem; color: var(--muted); }
+
+    input, select { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(148,163,184,.25); background: #0b1220; color: var(--text); outline: none; }
+    input:focus, select:focus { border-color: var(--accent-2); box-shadow: 0 0 0 6px var(--ring); }
+
+    .actions { display: flex; gap: 12px; align-items: center; }
+    button {
+      appearance: none; border: none; cursor: pointer; padding: 12px 16px; border-radius: 12px; font-weight: 700; letter-spacing: .2px; color: white; background: linear-gradient(135deg, var(--accent-2), #2563eb 60%);
+      box-shadow: 0 10px 20px rgba(37,99,235,.35);
+    }
+    button.secondary { background: #1f2937; color: var(--text); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+
+    .result, .error {
+      margin-top: 10px; padding: 14px; border-radius: 12px; background: #0b1220; border: 1px dashed rgba(148,163,184,.35);
+    }
+    .error { color: var(--danger); font-weight: 600; }
+    footer { max-width: 960px; margin: 0 auto 40px; padding: 0 16px; color: var(--muted); font-size: .86rem; }
+    code { background: rgba(148,163,184,.15); padding: 2px 6px; border-radius: 8px; }
+
+    @media (max-width: 860px) {
+      .field, .field.xs { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Boston Housing – Price Prediction</h1>
+    <p class="lead">Fill the features below and submit. The target <strong>MEDV</strong> is predicted by your backend.</p>
+  </header>
+
+  <section class="card">
+    <form id="boston-form" method="POST" action="/predict">
+      <!-- 13 input features -->
+      <div class="field xs"><label for="crim">CRIM</label><input id="crim" name="crim" type="number" step="0.0001" min="0" placeholder="Per capita crime rate" required></div>
+      <div class="field xs"><label for="zn">ZN</label><input id="zn" name="zn" type="number" step="0.1" min="0" placeholder="Residential land (%)" required></div>
+      <div class="field xs"><label for="indus">INDUS</label><input id="indus" name="indus" type="number" step="0.01" min="0" placeholder="Non-retail acres" required></div>
+      <div class="field xs">
+        <label for="chas">CHAS</label>
+        <select id="chas" name="chas" required>
+          <option value="0" selected>0 – Not along Charles River</option>
+          <option value="1">1 – Tracts bounds river</option>
+        </select>
+      </div>
+      <div class="field xs"><label for="nox">NOX</label><input id="nox" name="nox" type="number" step="0.001" min="0" placeholder="NOx concentration" required></div>
+      <div class="field xs"><label for="rm">RM</label><input id="rm" name="rm" type="number" step="0.01" min="0" placeholder="Avg rooms" required></div>
+      <div class="field xs"><label for="age">AGE</label><input id="age" name="age" type="number" step="0.1" min="0" max="100" placeholder="Owner-occupied built before 1940 (%)" required></div>
+      <div class="field xs"><label for="dis">DIS</label><input id="dis" name="dis" type="number" step="0.001" min="0" placeholder="Distance to jobs" required></div>
+      <div class="field xs"><label for="rad">RAD</label><input id="rad" name="rad" type="number" step="1" min="1" placeholder="Radial highways index" required></div>
+      <div class="field xs"><label for="tax">TAX</label><input id="tax" name="tax" type="number" step="1" min="0" placeholder="Full-value property-tax" required></div>
+      <div class="field xs"><label for="ptratio">PTRATIO</label><input id="ptratio" name="ptratio" type="number" step="0.1" min="0" placeholder="Pupil–teacher ratio" required></div>
+      <div class="field xs"><label for="b">B</label><input id="b" name="b" type="number" step="0.01" min="0" placeholder="1000(Bk - 0.63)^2" required></div>
+      <div class="field xs"><label for="lstat">LSTAT</label><input id="lstat" name="lstat" type="number" step="0.01" min="0" placeholder="Lower status (%)" required></div>
+
+      <div class="field full">
+        <div class="actions">
+          <button type="submit">Predict MEDV</button>
+          <button class="secondary" type="reset">Reset</button>
+        </div>
+        {% if prediction_text %}
+        <div class="result">{{ prediction_text }}</div>
+        {% endif %}
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+</body>
+</html>
