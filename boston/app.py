@@ -1,6 +1,6 @@
 import pickle
 import numpy as np
-from flask import Flask, request, template
+from flask import Flask, request, render_template
 
 app = Flask(__name__)
 
@@ -10,7 +10,7 @@ model = pickle.load(open("model.pkl", "rb"))
 
 @app.route("/")
 def home():
-    return template("index.html")
+    return render_template("index.html")
 
 @app.route("/predict", methods = ["POST"])
 def predict():
@@ -37,7 +37,7 @@ def predict():
 
     prediction_text = f"Predicted MEDV (House Price): {round(pred[0], 2)} (in $1000s)"
 
-    return template("index.html", prediction_text=prediction_text)
+    return render_template("index.html", prediction_text=prediction_text)
 
 if __name__ == "__main__":
     app.run(debug=True)
