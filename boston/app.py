@@ -4,37 +4,23 @@ from flask import Flask, request, render_template
 
 app = Flask(__name__)
 
-#Load your trained model
-
-model = pickle.load(open("model.pkl", "rb"))
-
+# Home route
 @app.route("/")
 def home():
     return render_template("index.html")
 
-@app.route("/predict", methods = ["POST"])
+# Prediction route
+@app.route("/predict", methods=["POST"])
 def predict():
-    crim = float(request.form.get("crim"))
-    zn = float(request.form.get("zn"))
-    indus = float(request.form.get("indus"))
-    chas = float(request.form.get("chas"))
-    nox = float(request.form.get("nox"))
-    rm = float(request.form.get("rm"))
-    age = float(request.form.get("age"))
-    dis = float(request.form.get("dis"))
-    rad = float(request.form.get("rad"))
-    tax = float(request.form.get("tax"))
-    ptratio = float(request.form.get("ptratio"))
-    b = float(request.form.get("b"))
-    lstat = float(request.form.get("lstat"))
+    # Example: load model (make sure 'model.pkl' exists)
+    model = pickle.load(open("model.pkl", "rb"))
 
-    # Arrange in the same order your model expects
-    feature = np.array([[crim, zn, indus, chas, nox,
-                         rm, age, dis, rad, tax,
-                         ptratio, b, lstat]])
+    # Get input values from form
+    features = [float(x) for x in request.form.values()]
+    final_features = [np.array(features)]
 
-    pred = model.predict(feature)
-
+    # Make prediction
+    pred = model.predict(final_features)
     prediction_text = f"Predicted MEDV (House Price): {round(pred[0], 2)} (in $1000s)"
 
     return render_template("index.html", prediction_text=prediction_text)
